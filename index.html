@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="page-title">Emoji Rebus - Botirov Boburjon</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --primary: #8b5cf6;
+            --primary-hover: #7c3aed;
+            --accent: #10b981;
+            --danger: #ef4444;
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background: rgba(30, 41, 59, 0.9);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 3px solid var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header-content {
+            flex: 1;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        header .author {
+            color: var(--text-muted);
+            font-size: 1rem;
+            font-style: italic;
+        }
+
+        .lang-select {
+            background: #0f172a;
+            color: white;
+            border: 2px solid var(--primary);
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        main {
+            flex: 1;
+            max-width: 700px;
+            width: 100%;
+            margin: 30px auto;
+            padding: 0 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            text-align: center;
+        }
+
+        .rebus-display {
+            font-size: 4rem;
+            background: #0f172a;
+            padding: 30px;
+            border-radius: 10px;
+            border: 2px dashed var(--primary);
+            letter-spacing: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: center;
+        }
+
+        input {
+            width: 100%;
+            max-width: 400px;
+            padding: 12px;
+            background: #0f172a;
+            border: 1px solid var(--primary);
+            border-radius: 6px;
+            color: white;
+            font-size: 1.1rem;
+            text-align: center;
+            outline: none;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background: var(--primary-hover);
+        }
+
+        .result-msg {
+            font-size: 1.2rem;
+            font-weight: bold;
+            min-height: 30px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 15px;
+            background: #182234;
+            color: var(--text-muted);
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div style="width: 120px;"></div>
+        <div class="header-content">
+            <h1 id="main-heading">🧩 Emoji Rebus</h1>
+            <div class="author">Muallif: Botirov Boburjon</div>
+        </div>
+        <div>
+            <select id="langSelect" class="lang-select" onchange="changeLanguage()">
+                <option value="uz">🇺🇿 O'zbekcha</option>
+                <option value="ru">🇷🇺 Русский</option>
+                <option value="en">🇬🇧 English</option>
+            </select>
+        </div>
+    </header>
+
+    <main>
+        <div class="card">
+            <h2 id="card-title">Emojilar nimani anglatadi?</h2>
+            
+            <div class="rebus-display" id="rebus-emojis">
+                🍎🌳
+            </div>
+
+            <div class="form-group">
+                <input type="text" id="user-answer" placeholder="Javobni yozing...">
+                <button class="btn" id="btn-check" onclick="checkAnswer()">Tekshirish ✅</button>
+            </div>
+
+            <div class="result-msg" id="result-display"></div>
+            
+            <button class="btn" style="background:#475569; margin-top: 10px;" id="btn-next" onclick="nextRebus()">Keyingisi ➡️</button>
+        </div>
+    </main>
+
+    <footer>
+        &copy; <span id="footer-text">Emoji Rebus O'yini. Muallif:</span> <strong>Botirov Boburjon</strong>
+    </footer>
+
+    <script>
+        let currentLang = 'uz';
+        let currentIndex = 0;
+
+        const data = {
+            uz: {
+                title: "Emoji Rebus - Botirov Boburjon",
+                heading: "🧩 Emoji Rebus",
+                cardTitle: "Emojilar nimani anglatadi?",
+                btnCheck: "Tekshirish ✅",
+                btnNext: "Keyingisi ➡️",
+                placeholder: "Javobni yozing...",
+                footer: "Emoji Rebus O'yini. Muallif:",
+                speechLang: 'uz-UZ',
+                correct: "To'g'ri! 🥳",
+                wrong: "Noto'g'ri, yana urinib ko'ring! ❌",
+                rebusList: [
+                    { emojis: "🍎🌳", answer: "olma" },
+                    { emojis: "🐝🍯", answer: "asal" },
+                    { emojis: "☀️🌊", answer: "plyaj" },
+                    { emojis: "🐱🐟", answer: "mushuk" }
+                ]
+            },
+            ru: {
+                title: "Эмодзи Ребус - Ботиров Бобуржон",
+                heading: "🧩 Эмодзи Ребус",
+                cardTitle: "Что означают эмодзи?",
+                btnCheck: "Проверить ✅",
+                btnNext: "Следующий ➡️",
+                placeholder: "Введите ответ...",
+                footer: "Игра Эмодзи Ребус. Автор:",
+                speechLang: 'ru-RU',
+                correct: "Правильно! 🥳",
+                wrong: "Неправильно, попробуйте еще раз! ❌",
+                rebusList: [
+                    { emojis: "🍎🌳", answer: "яблоко" },
+                    { emojis: "🐝🍯", answer: "мед" },
+                    { emojis: "☀️🌊", answer: "пляж" },
+                    { emojis: "🐱🐟", answer: "кот" }
+                ]
+            },
+            en: {
+                title: "Emoji Rebus - Botirov Boburjon",
+                heading: "🧩 Emoji Rebus",
+                cardTitle: "What do the emojis mean?",
+                btnCheck: "Check ✅",
+                btnNext: "Next ➡️",
+                placeholder: "Type your answer...",
+                footer: "Emoji Rebus Game. Author:",
+                speechLang: 'en-US',
+                correct: "Correct! 🥳",
+                wrong: "Incorrect, try again! ❌",
+                rebusList: [
+                    { emojis: "🍎🌳", answer: "apple" },
+                    { emojis: "🐝🍯", answer: "honey" },
+                    { emojis: "☀️🌊", answer: "beach" },
+                    { emojis: "🐱🐟", answer: "cat" }
+                ]
+            }
+        };
+
+        function gapir(matn) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const nutq = new SpeechSynthesisUtterance(matn);
+                nutq.lang = data[currentLang].speechLang;
+                nutq.rate = 0.95;
+                window.speechSynthesis.speak(nutq);
+            }
+        }
+
+        function changeLanguage() {
+            currentLang = document.getElementById('langSelect').value;
+            const d = data[currentLang];
+
+            document.getElementById('page-title').innerText = d.title;
+            document.getElementById('main-heading').innerText = d.heading;
+            document.getElementById('card-title').innerText = d.cardTitle;
+            document.getElementById('btn-check').innerText = d.btnCheck;
+            document.getElementById('btn-next').innerText = d.btnNext;
+            document.getElementById('user-answer').placeholder = d.placeholder;
+            document.getElementById('footer-text').innerText = d.footer;
+
+            loadRebus();
+        }
+
+        function loadRebus() {
+            const d = data[currentLang];
+            document.getElementById('rebus-emojis').innerText = d.rebusList[currentIndex].emojis;
+            document.getElementById('user-answer').value = '';
+            document.getElementById('result-display').innerText = '';
+        }
+
+        function checkAnswer() {
+            const d = data[currentLang];
+            const userVal = document.getElementById('user-answer').value.trim().toLowerCase();
+            const correctVal = d.rebusList[currentIndex].answer;
+            const resultDisplay = document.getElementById('result-display');
+
+            if (userVal === correctVal) {
+                resultDisplay.style.color = 'var(--accent)';
+                resultDisplay.innerText = d.correct;
+                gapir(d.correct);
+            } else {
+                resultDisplay.style.color = 'var(--danger)';
+                resultDisplay.innerText = d.wrong;
+                gapir(d.wrong);
+            }
+        }
+
+        function nextRebus() {
+            const d = data[currentLang];
+            currentIndex = (currentIndex + 1) % d.rebusList.length;
+            loadRebus();
+        }
+
+        // Boshlang'ich yuklash
+        loadRebus();
+    </script>
+</body>
+</html>
